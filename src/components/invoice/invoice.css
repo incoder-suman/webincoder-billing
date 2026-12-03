@@ -1,0 +1,206 @@
+/* Invoice document styles. Measurements in mm/pt mirror src/lib/pdf.js so the
+   on-screen preview, browser print and the downloaded PDF look the same. */
+@font-face {
+  font-family: 'WIRoboto';
+  src: url('/fonts/Roboto-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'WIRoboto';
+  src: url('/fonts/Roboto-Medium.ttf') format('truetype');
+  font-weight: 500 700;
+  font-display: block;
+}
+
+.inv {
+  --brand: #0f97c0;
+  --brand-dark: #0a6683;
+  --brand-tint: #eef9fc;
+  --ink: #0f172a;
+  --soft: #334155;
+  --muted: #64748b;
+  --faint: #94a3b8;
+  --line: #e2e8f0;
+  --zebra: #f8fafc;
+  font-family: 'WIRoboto', Roboto, Arial, sans-serif;
+  color: var(--soft);
+  font-size: 8.4pt;
+  line-height: 1.15;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  text-rendering: geometricPrecision;
+}
+.inv *, .inv *::before, .inv *::after { box-sizing: border-box; }
+.inv b, .inv strong { font-weight: 500; }
+
+/* ---------- screen sheet ---------- */
+.inv-sheet {
+  position: relative;
+  width: 210mm;
+  min-height: 297mm;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+}
+.inv-topbar { height: 2.4mm; background: var(--brand); flex: none; }
+.inv-bottombar { height: 1.6mm; background: var(--brand); flex: none; }
+.inv-body { padding: 9.6mm 14mm 0; flex: 1; }
+.inv-footer { padding: 0 14mm 0; margin-top: auto; flex: none; }
+.inv-footer-inner {
+  border-top: 0.5mm solid var(--brand);
+  display: flex;
+  align-items: baseline;
+  gap: 3mm;
+  padding: 3.2mm 0 5.6mm;
+  font-size: 7.4pt;
+  color: var(--muted);
+}
+.inv-footer-inner .name { color: var(--ink); font-weight: 500; font-size: 7.6pt; }
+.inv-footer-inner .contact span + span::before { content: '·'; margin: 0 2.4mm; color: var(--faint); }
+.inv-footer-inner .page { margin-left: auto; }
+
+/* ---------- header ---------- */
+.inv-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 0.2mm solid var(--line);
+  padding-bottom: 4mm;
+  min-height: 24mm;
+}
+.inv-logo { height: 17mm; display: flex; align-items: center; }
+.inv-logo img { max-width: 56mm; max-height: 17mm; object-fit: contain; display: block; }
+.inv-wordmark { font-size: 20pt; font-weight: 500; color: var(--brand); letter-spacing: 0.7mm; text-transform: uppercase; }
+.inv-title { text-align: right; }
+.inv-title h1 { margin: 0 0 3mm; font-size: 21pt; font-weight: 500; color: var(--ink); letter-spacing: 1.1mm; line-height: 1; margin-right: -1.1mm; }
+.inv-dates { display: grid; grid-template-columns: auto auto; column-gap: 8mm; row-gap: 1.3mm; justify-content: end; }
+.inv-dates dt { color: var(--muted); font-size: 8pt; text-align: left; }
+.inv-dates dd { margin: 0; color: var(--ink); font-weight: 500; font-size: 8.6pt; text-align: right; }
+
+/* ---------- parties ---------- */
+.inv-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; margin-top: 6mm; }
+.inv-party { padding: 4mm 0; }
+.inv-party.billto {
+  background: var(--brand-tint);
+  border-radius: 2mm;
+  padding: 4mm 5mm;
+  position: relative;
+}
+.inv-party.billto::before {
+  content: ''; position: absolute; left: 0; top: 4mm; bottom: 4mm; width: 0.9mm; background: var(--brand);
+}
+.inv-label {
+  display: block; font-size: 6.8pt; font-weight: 500; color: var(--brand);
+  letter-spacing: 0.45mm; text-transform: uppercase; margin-bottom: 1.6mm;
+}
+.inv-party .name { font-size: 11pt; font-weight: 500; color: var(--ink); margin-bottom: 0.8mm; }
+.inv-party .row { margin-top: 0.4mm; }
+.inv-party .k { color: var(--muted); margin-right: 1.6mm; }
+.inv-party .gstin { color: var(--ink); font-weight: 500; }
+.inv-party .contact { margin-top: 1.2mm; }
+
+/* ---------- meta strip ---------- */
+.inv-meta {
+  display: grid; margin-top: 5mm; border: 0.25mm solid var(--line); border-radius: 1.8mm;
+  padding: 2.6mm 0;
+}
+.inv-meta > div { padding: 0 4.2mm; }
+.inv-meta > div + div { border-left: 0.25mm solid var(--line); }
+.inv-meta .k { display: block; font-size: 6.6pt; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3mm; margin-bottom: 1.4mm; }
+.inv-meta .v { font-size: 8.8pt; color: var(--ink); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.inv-meta .v.paid { color: #16a34a; }
+.inv-meta .v.overdue { color: #dc2626; }
+.inv-meta .v.partial { color: #d97706; }
+
+/* ---------- items table ---------- */
+.inv-table { width: 100%; border-collapse: collapse; margin-top: 6mm; table-layout: fixed; }
+.inv-table thead { display: table-header-group; }
+.inv-table th {
+  background: var(--brand); color: #fff; font-size: 7.2pt; font-weight: 500; text-transform: uppercase;
+  padding: 2.8mm 3mm; text-align: left; letter-spacing: 0.1mm;
+}
+.inv-table td {
+  padding: 3.1mm 3mm; vertical-align: top; border-bottom: 0.2mm solid var(--line);
+  overflow-wrap: anywhere;
+}
+.inv-table tbody tr { break-inside: avoid; page-break-inside: avoid; }
+.inv-table tbody tr:nth-child(even) td { background: var(--zebra); }
+.inv-table .c-center { text-align: center; }
+.inv-table .c-right { text-align: right; }
+.inv-table .main-strong { color: var(--ink); font-weight: 500; }
+.inv-table .sub { display: block; font-size: 6.6pt; color: var(--muted); margin-top: 0.9mm; }
+.inv-table .desc { white-space: pre-line; }
+.inv-table .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.inv-table .empty { text-align: center; color: var(--faint); padding: 8mm; }
+
+/* ---------- summary ---------- */
+.inv-summary { display: grid; grid-template-columns: 1fr 80mm; gap: 10mm; margin-top: 6mm; break-inside: avoid; page-break-inside: avoid; }
+.inv-words p { margin: 0 0 0; color: var(--soft); }
+.inv-words .block { margin-top: 4.8mm; }
+.inv-words .block p { color: var(--muted); font-size: 7.9pt; white-space: pre-line; }
+.inv-totals { padding-top: 3mm; }
+.inv-totals .r { display: flex; justify-content: space-between; height: 5.6mm; align-items: center; padding: 0 3mm; }
+.inv-totals .r .k { color: var(--muted); }
+.inv-totals .r .v { color: var(--ink); font-size: 8.6pt; font-variant-numeric: tabular-nums; }
+.inv-grand {
+  display: flex; justify-content: space-between; align-items: center; background: var(--brand); color: #fff;
+  border-radius: 1.8mm; height: 11mm; padding: 0 3.6mm; margin-top: 3mm;
+}
+.inv-grand .k { font-size: 9.4pt; font-weight: 500; letter-spacing: 0.35mm; text-transform: uppercase; }
+.inv-grand .v { font-size: 12.5pt; font-weight: 500; font-variant-numeric: tabular-nums; }
+.inv-totals .after { margin-top: 2mm; }
+.inv-totals .r.strong .k { color: var(--ink); font-weight: 500; font-size: 9pt; }
+.inv-totals .r.strong .v { color: var(--brand-dark); font-weight: 500; font-size: 9.4pt; }
+
+/* ---------- payment ---------- */
+.inv-pay {
+  display: flex; margin-top: 7mm; border: 0.25mm solid var(--line); border-radius: 2mm; overflow: hidden;
+  break-inside: avoid; page-break-inside: avoid;
+}
+.inv-pay .bank { flex: 1; padding: 4.6mm 5mm 4mm; }
+.inv-pay .bank dl { display: grid; grid-template-columns: 32mm 1fr; row-gap: 1.6mm; margin: 2.2mm 0 0; }
+.inv-pay .bank dt { color: var(--muted); font-size: 8pt; }
+.inv-pay .bank dd { margin: 0; color: var(--ink); font-weight: 500; font-size: 8.6pt; }
+.inv-pay .side {
+  width: 50mm; background: var(--brand-tint); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 3mm 0 3.4mm;
+}
+.inv-pay .side.paid { background: #f0fdf4; }
+.inv-qr { width: 33mm; height: 33mm; background: #fff; border-radius: 1.5mm; padding: 2mm; }
+.inv-qr svg, .inv-qr img { width: 29mm; height: 29mm; display: block; }
+.inv-pay .scan { margin-top: 2.6mm; font-size: 8.4pt; font-weight: 500; color: var(--brand); letter-spacing: 0.9mm; margin-right: -0.9mm; }
+.inv-pay .scan-sub { margin-top: 1mm; font-size: 6.8pt; color: var(--muted); }
+.inv-paid-stamp {
+  border: 0.6mm solid #16a34a; border-radius: 2mm; color: #16a34a; text-align: center; padding: 1.6mm 5mm 1.4mm;
+}
+.inv-paid-stamp b { display: block; font-size: 12pt; letter-spacing: 1.2mm; margin-right: -1.2mm; }
+.inv-paid-stamp span { font-size: 6.6pt; }
+
+/* payment + closing are kept on the same page */
+.inv-end { break-inside: avoid; page-break-inside: avoid; }
+
+/* ---------- closing ---------- */
+.inv-closing { display: flex; justify-content: space-between; margin-top: 8mm; break-inside: avoid; page-break-inside: avoid; padding-bottom: 6mm; }
+.inv-closing .thanks { font-size: 10.5pt; font-weight: 500; color: var(--brand); margin-top: 1.6mm; }
+.inv-closing .gen { font-size: 7.4pt; color: var(--faint); margin-top: 1.4mm; }
+.inv-sign { text-align: right; width: 48mm; }
+.inv-sign .for { color: var(--ink); font-weight: 500; }
+.inv-sign .sname { margin-top: 8mm; min-height: 3.4mm; }
+.inv-sign .line { border-top: 0.25mm solid var(--faint); margin-top: 1.2mm; padding-top: 1.2mm; font-size: 7.2pt; color: var(--muted); }
+
+/* ---------- print ---------- */
+.inv-print-frame { width: 100%; border-collapse: collapse; }
+.inv-print-frame > thead > tr > td, .inv-print-frame > tfoot > tr > td { padding: 0; }
+.inv-print-frame > tbody > tr > td { padding: 0 14mm; }
+.inv-print-fixed-top { position: fixed; top: 0; left: 0; right: 0; height: 2.4mm; background: #0f97c0; }
+.inv-print-fixed-bottom { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; }
+
+#print-root { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+  body > #root { display: none !important; }
+  #print-root { display: block !important; }
+  .inv-table tbody tr:nth-child(even) td { background: var(--zebra) !important; }
+}
