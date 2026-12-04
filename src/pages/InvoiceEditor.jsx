@@ -495,6 +495,9 @@ export default function InvoiceEditor() {
                   <p className="mb-1.5 text-[13px] font-medium text-ink-soft">Payment status</p>
                   <Segmented ariaLabel="Payment status" value={inv.status} onChange={(v) => set({ status: v })}
                     options={[{ value: 'unpaid', label: 'Unpaid' }, { value: 'partial', label: 'Partial' }, { value: 'paid', label: 'Paid' }]} />
+                  {inv.payments?.length > 0 && (
+                    <p className="mt-2 text-xs text-ink-faint">{inv.payments.length} {inv.payments.length === 1 ? 'payment is' : 'payments are'} recorded for this invoice. To keep the history accurate, record or delete payments from the invoice page.</p>
+                  )}
                   {inv.status === 'partial' && (
                     <Input className="mt-3" label="Amount paid" type="number" min="0" step="0.01" prefix="₹" value={inv.amountPaid} error={e.amountPaid}
                       onChange={(ev) => set({ amountPaid: ev.target.value })} inputClassName="tabular" />

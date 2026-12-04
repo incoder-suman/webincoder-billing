@@ -5,7 +5,7 @@ import Button from '../components/ui/Button.jsx';
 import { useStore } from '../context/StoreContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { useConfirm } from '../context/ConfirmContext.jsx';
-import { NS, buildBackup, validateBackup } from '../lib/storage.js';
+import { NS, OLD_DEMO_NS, buildBackup, validateBackup } from '../lib/storage.js';
 import { toISODate } from '../lib/dates.js';
 
 function storageUsageKb() {
@@ -13,7 +13,7 @@ function storageUsageKb() {
     let bytes = 0;
     for (let i = 0; i < localStorage.length; i += 1) {
       const k = localStorage.key(i);
-      if (k.startsWith(NS)) bytes += (k.length + (localStorage.getItem(k) || '').length) * 2;
+      if (k.startsWith(NS) && !k.startsWith(OLD_DEMO_NS)) bytes += (k.length + (localStorage.getItem(k) || '').length) * 2;
     }
     return Math.round(bytes / 1024);
   } catch {

@@ -1,8 +1,8 @@
 import { DEFAULT_BUSINESS, DEFAULT_PREFS } from './defaults.js';
-import { DEMO_MODE, buildDemoData } from './demo.js';
 
-// Demo mode uses its own namespace so it never touches real data on the same origin.
-export const NS = DEMO_MODE ? 'webincoder.billing.demo.' : 'webincoder.billing.';
+export const NS = 'webincoder.billing.';
+// Used only by the former public demo build. Never read, so it can't mix with real records.
+export const OLD_DEMO_NS = 'webincoder.billing.demo.';
 export const KEYS = {
   business: `${NS}business`,
   clients: `${NS}clients`,
@@ -35,19 +35,16 @@ export function write(key, value) {
   }
 }
 
-/** Demo mode: seed sample data on first visit (nothing saved under the demo namespace yet). */
-function seedDemoIfEmpty() {
-  try {
-    if (Object.values(KEYS).some((k) => localStorage.getItem(k) !== null)) return;
-    const data = buildDemoData();
-    Object.entries(KEYS).forEach(([slice, key]) => localStorage.setItem(key, JSON.stringify(data[slice])));
-  } catch { /* storage unavailable: the app still runs, just without sample data */ }
+/** Saved business settings win; the default GSTIN/address only fill fields that were never filled in. */
+export function withBusinessDefaults(saved) {
+  const b = { ...DEFAULT_BUSINESS, ...saved };
+  ['gstin', 'address', 'state'].forEach((k) => { if (!String(b[k] || '').trim()) b[k] = DEFAULT_BUSINESS[k]; });
+  return b;
 }
 
 export function loadAll() {
-  if (DEMO_MODE) seedDemoIfEmpty();
   return {
-    business: { ...DEFAULT_BUSINESS, ...read(KEYS.business, {}) },
+    business: withBusinessDefaults(read(KEYS.business, {})),
     clients: read(KEYS.clients, []),
     services: read(KEYS.services, []),
     invoices: read(KEYS.invoices, []),

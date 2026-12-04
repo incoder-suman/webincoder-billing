@@ -6,7 +6,6 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:private": "vite build --mode private",
     "preview": "vite preview",
     "test": "node tests/run-tests.mjs"
   },

@@ -2,9 +2,9 @@ export const BRAND = '#0F97C0';
 
 export const DEFAULT_BUSINESS = {
   name: 'Webincoder',
-  // Real business details are entered in Business Settings and stay in this browser only.
-  gstin: '',
-  address: '',
+  // Bank, UPI, phone and email are entered in Business Settings and stay in this browser only.
+  gstin: '07HUJPK2883P1ZO',
+  address: 'GRAM SABHA SEWAK PARK\nGALI NO-2\nNEAR METRO STATION\nUttam Nagar\nNew Delhi, South West Delhi\nDelhi – 110059, India',
   state: 'Delhi',
   phone: '',
   email: '',

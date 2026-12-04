@@ -12,6 +12,7 @@ import Clients from './pages/Clients.jsx';
 import Services from './pages/Services.jsx';
 import Settings from './pages/Settings.jsx';
 import Backup from './pages/Backup.jsx';
+import Reports from './pages/Reports.jsx';
 
 export default function App() {
   return (
@@ -29,6 +30,7 @@ export default function App() {
                   <Route path="invoices/:id/edit" element={<InvoiceEditor />} />
                   <Route path="clients" element={<Clients />} />
                   <Route path="services" element={<Services />} />
+                  <Route path="reports" element={<Reports />} />
                   <Route path="settings" element={<Settings />} />
                   <Route path="backup" element={<Backup />} />
                   <Route path="*" element={<Navigate to="/" replace />} />

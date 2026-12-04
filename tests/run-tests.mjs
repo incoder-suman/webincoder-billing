@@ -6,7 +6,9 @@ import { calcInvoice, calcItem, resolveTaxType, effectiveStatus } from '../src/l
 import { toPaise, parseScaled, amountInWords, formatINR } from '../src/lib/money.js';
 import { peekNextNumber, bumpCounters } from '../src/lib/invoiceNumber.js';
 import { buildUpiUri, qrMatrix } from '../src/lib/upi.js';
-import { buildBackup, validateBackup } from '../src/lib/storage.js';
+import { buildBackup, validateBackup, withBusinessDefaults } from '../src/lib/storage.js';
+import { addPaymentPatch, markPaidPatch, paymentSummary, removePaymentPatch } from '../src/lib/payments.js';
+import { fyOf, monthlyReport, yearlyReport, availableYears } from '../src/lib/reports.js';
 import { buildInvoiceView, invoiceFileName } from '../src/lib/invoiceView.js';
 import { renderInvoicePdf } from '../src/lib/pdf.js';
 import { DEFAULT_BUSINESS, DEFAULT_PREFS } from '../src/lib/defaults.js';
@@ -201,6 +203,68 @@ const scenarios = {
   )) }),
   'paid-non-gst': baseInv({ number: 'WEB-2026-005', invoiceType: 'regular', status: 'paid', client: client({ gstin: '', company: '' }), items: [item('Custom Service', '7500', { description: 'Consultation and setup', sac: '' })] }),
 };
+
+// ---------- payments ----------
+test('payment history: partial, full, overpay, delete', () => {
+  let inv = baseInv({ client: client({ state: 'Delhi' }), placeOfSupply: 'Delhi', items: [item('Website Development', '10000')] }); // 11,800.00
+  const T = () => calcInvoice(inv, 'Delhi');
+  assert.throws(() => addPaymentPatch(inv, T(), { date: '2026-12-01', amount: '20000' }), /more than the balance/);
+  assert.throws(() => addPaymentPatch(inv, T(), { date: '2026-12-01', amount: '0' }), /amount/);
+  inv = { ...inv, ...addPaymentPatch(inv, T(), { date: '2026-12-01', amount: '5000', method: 'UPI', reference: 'UTR1' }) };
+  assert.equal(inv.status, 'partial');
+  assert.equal(T().balanceDue, 680000);
+  inv = { ...inv, ...markPaidPatch(inv, T(), 'Bank Transfer') };
+  assert.equal(inv.status, 'paid');
+  assert.equal(inv.payments.length, 2);
+  assert.equal(inv.payments[1].amount, '6800.00');
+  assert.equal(T().balanceDue, 0);
+  inv = { ...inv, ...removePaymentPatch(inv, T(), inv.payments[0].id) };
+  assert.equal(inv.status, 'partial');
+  assert.equal(T().amountPaid, 680000);
+});
+
+test('legacy invoices without payment history keep their paid amount', () => {
+  const inv = baseInv({ client: client({ state: 'Delhi' }), placeOfSupply: 'Delhi', status: 'partial', amountPaid: '3000', items: [item('X', '10000')] });
+  const s = paymentSummary(inv, calcInvoice(inv, 'Delhi'));
+  assert.equal(s.history.length, 0);
+  assert.equal(s.earlier, 300000);
+});
+
+// ---------- reports ----------
+test('monthly and yearly reports (financial + calendar year)', () => {
+  const mk = (date, status) => {
+    const invoice = baseInv({ invoiceDate: date, status, client: client({ state: 'Delhi' }), placeOfSupply: 'Delhi', items: [item('X', '1000')] }); // 1,180.00
+    return { invoice, totals: calcInvoice(invoice, 'Delhi') };
+  };
+  const rows = [mk('2026-04-01', 'paid'), mk('2026-12-15', 'unpaid'), mk('2027-03-31', 'paid'), mk('2027-04-01', 'unpaid')];
+  assert.equal(fyOf('2027-03-31'), 2026);
+  assert.equal(fyOf('2027-04-01'), 2027);
+  const fy = monthlyReport(rows, 'fy', 2026);
+  assert.equal(fy.months[0].label, 'Apr 2026');
+  assert.equal(fy.months[11].label, 'Mar 2027');
+  assert.equal(fy.total.count, 3);
+  assert.equal(fy.total.billed, 354000);
+  assert.equal(fy.total.received, 236000);
+  assert.equal(fy.total.outstanding, 118000);
+  assert.equal(fy.total.tax, 54000);
+  assert.equal(monthlyReport(rows, 'cy', 2027).total.count, 2);
+  assert.deepEqual(yearlyReport(rows, 'fy').map((b) => [b.label, b.count]), [['FY 2027–28', 1], ['FY 2026–27', 3]]);
+  assert.deepEqual(availableYears([], 'cy', new Date('2026-12-04')), [2026]);
+});
+
+test('saved business settings are never overwritten by defaults', () => {
+  assert.equal(withBusinessDefaults({ gstin: '27ABCDE1234F1Z5' }).gstin, '27ABCDE1234F1Z5');
+  assert.equal(withBusinessDefaults({ gstin: '' }).gstin, DEFAULT_BUSINESS.gstin);
+  assert.equal(withBusinessDefaults({ upiId: 'me@bank' }).upiId, 'me@bank');
+  assert.equal(DEFAULT_BUSINESS.upiId, '');
+  assert.equal(DEFAULT_BUSINESS.accountNumber, '');
+});
+
+test('backup keeps payment history', () => {
+  const inv = { id: 'i', number: 'WEB-2026-001', payments: [{ id: 'p', date: '2026-12-01', amount: '100.00' }] };
+  const state = { business: DEFAULT_BUSINESS, clients: [], services: [], invoices: [inv], counters: {}, prefs: DEFAULT_PREFS };
+  assert.deepEqual(validateBackup(JSON.parse(JSON.stringify(buildBackup(state)))).invoices[0].payments, inv.payments);
+});
 
 const outDir = process.argv[2];
 Object.entries(scenarios).forEach(([name, inv]) => {

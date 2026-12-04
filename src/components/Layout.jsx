@@ -1,40 +1,9 @@
 import { useEffect, useId, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard, FilePlus2, FileText, Users, Package, Settings, DatabaseBackup, Menu, X, Plus, FlaskConical, RotateCcw,
+  LayoutDashboard, FilePlus2, FileText, Users, Package, Settings, DatabaseBackup, Menu, X, Plus, BarChart3,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext.jsx';
-import { useConfirm } from '../context/ConfirmContext.jsx';
-import { useToast } from '../context/ToastContext.jsx';
-import { DEMO_MODE, buildDemoData } from '../lib/demo.js';
-
-function DemoBanner() {
-  const { replaceAll } = useStore();
-  const confirm = useConfirm();
-  const toast = useToast();
-  const reset = async () => {
-    const ok = await confirm({
-      title: 'Reset demo data?',
-      message: <p>All changes you made in this demo will be replaced with the original sample invoices, clients and services.</p>,
-      confirmText: 'Reset demo',
-      danger: true,
-    });
-    if (ok && replaceAll(buildDemoData())) toast.success('Demo reset', 'Sample data has been restored.');
-  };
-  return (
-    <div role="status" className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-[13px] text-amber-900 print:hidden sm:px-6 lg:px-10">
-      <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <p className="flex items-center gap-2">
-          <FlaskConical className="h-4 w-4 flex-none" />
-          <span><b className="font-semibold">Demo mode</b> — all clients, invoices and payment details are sample data. Changes are saved only in your browser.</span>
-        </p>
-        <button type="button" onClick={reset} className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-medium hover:bg-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
-          <RotateCcw className="h-3.5 w-3.5" /> Reset demo data
-        </button>
-      </div>
-    </div>
-  );
-}
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -42,6 +11,7 @@ const NAV = [
   { to: '/invoices', label: 'Invoices', icon: FileText, end: false, exclude: '/invoices/new' },
   { to: '/clients', label: 'Clients', icon: Users },
   { to: '/services', label: 'Services', icon: Package },
+  { to: '/reports', label: 'Reports', icon: BarChart3 },
   { to: '/settings', label: 'Business Settings', icon: Settings },
   { to: '/backup', label: 'Backup & Restore', icon: DatabaseBackup },
 ];
@@ -172,7 +142,6 @@ export default function Layout() {
       )}
 
       <main className="lg:pl-64">
-        {DEMO_MODE && <DemoBanner />}
         <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
           <Outlet />
         </div>

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  FileText, IndianRupee, CheckCircle2, Clock, AlertCircle, Plus, ArrowRight, Building2, Landmark, QrCode, Users, Package,
+  FileText, IndianRupee, CheckCircle2, Clock, AlertCircle, Plus, ArrowRight, Building2, Landmark, QrCode, Users, Package, Wallet,
 } from 'lucide-react';
 import { Card, CardHeader, EmptyState, PageHeader } from '../components/ui/Card.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -59,15 +59,16 @@ export default function Dashboard() {
 
   const stats = useMemo(() => {
     const s = {
-      total: rows.length, billed: 0, received: 0,
-      paid: 0, paidAmt: 0, pending: 0, pendingAmt: 0, overdue: 0, overdueAmt: 0,
+      total: rows.length, billed: 0, received: 0, outstanding: 0,
+      paid: 0, paidAmt: 0, pending: 0, overdue: 0, overdueAmt: 0,
     };
     rows.forEach(({ totals, status }) => {
       s.billed += totals.grandTotal;
       s.received += totals.amountPaid;
-      if (status === 'paid') { s.paid += 1; s.paidAmt += totals.grandTotal; }
-      else if (status === 'overdue') { s.overdue += 1; s.overdueAmt += totals.balanceDue; }
-      else { s.pending += 1; s.pendingAmt += totals.balanceDue; }
+      s.outstanding += totals.balanceDue;
+      if (status === 'paid') { s.paid += 1; s.paidAmt += totals.grandTotal; return; }
+      s.pending += 1; // unpaid, partially paid and overdue
+      if (status === 'overdue') { s.overdue += 1; s.overdueAmt += totals.balanceDue; }
     });
     return s;
   }, [rows]);
@@ -92,12 +93,15 @@ export default function Dashboard() {
         actions={<Button icon={Plus} size="lg" onClick={() => navigate('/invoices/new')}>Create New Invoice</Button>}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <Stat highlight icon={IndianRupee} label="Total Revenue" value={formatINR(stats.billed)} sub={`${formatINR(stats.received)} received`} />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Stat highlight icon={IndianRupee} label="Total Billing" value={formatINR(stats.billed)} sub={`Across ${stats.total} ${stats.total === 1 ? 'invoice' : 'invoices'}`} />
+        <Stat icon={Wallet} tone="green" label="Total Received" value={formatINR(stats.received)} sub="Payments recorded against invoices" />
+        <Stat icon={AlertCircle} tone={stats.overdue ? 'rose' : 'slate'} label="Outstanding" value={formatINR(stats.outstanding)}
+          sub={stats.overdue ? `${formatINR(stats.overdueAmt)} overdue` : 'Nothing overdue'} />
         <Stat icon={FileText} label="Total Invoices" value={stats.total} sub={`${clients.length} clients · ${services.length} services`} />
         <Stat icon={CheckCircle2} tone="green" label="Paid Invoices" value={stats.paid} sub={formatINR(stats.paidAmt)} />
-        <Stat icon={Clock} tone="amber" label="Pending Invoices" value={stats.pending} sub={`${formatINR(stats.pendingAmt)} outstanding`} />
-        <Stat icon={AlertCircle} tone="rose" label="Overdue Invoices" value={stats.overdue} sub={`${formatINR(stats.overdueAmt)} overdue`} />
+        <Stat icon={Clock} tone="amber" label="Pending Invoices" value={stats.pending}
+          sub={stats.overdue ? `Unpaid or part-paid · ${stats.overdue} overdue` : 'Unpaid or part-paid'} />
       </div>
 
       {pendingSetup.length > 0 && (
